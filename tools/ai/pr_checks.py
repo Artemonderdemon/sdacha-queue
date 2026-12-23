@@ -30,6 +30,11 @@ def version_at(ref: str) -> str | None:
     return m.group(1).strip() if m else None
 
 
+def oasdiff_failed(report: str) -> bool:
+    match = re.search(r"^oasdiff_exit=(\d+)\s*$", report, re.M)
+    return bool(match and int(match.group(1)) != 0)
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--base", default="origin/main")
@@ -41,6 +46,13 @@ def main() -> int:
     files = git("diff", "--name-only", f"{a.base}...{a.head}").split()
     contract = "api/openapi.yaml" in files
     spec_change = any(f.startswith("openspec/changes/") for f in files)
+    change_dirs = sorted({
+        Path(f).parts[2]
+        for f in files
+        if f.startswith("openspec/changes/")
+        and len(Path(f).parts) >= 3
+        and Path(f).parts[2] != "archive"
+    })
     generated = [f for f in files if f.startswith(GENERATED)]
     errors, warnings, ok = [], [], []
 
@@ -49,6 +61,22 @@ def main() -> int:
                       "The AGENTS.md order: a spec change first, then the contract.")
     elif contract:
         ok.append("The contract changed together with an OpenSpec change.")
+    if change_dirs:
+        incomplete = []
+        for change in change_dirs:
+            change_dir = ROOT / "openspec" / "changes" / change
+            missing = [
+                name for name in ("proposal.md", "tasks.md")
+                if not (change_dir / name).is_file()
+            ]
+            if not list((change_dir / "specs").glob("*/spec.md")):
+                missing.append("specs/<domain>/spec.md")
+            if missing:
+                incomplete.append(f"`{change}`: missing " + ", ".join(missing))
+        if incomplete:
+            errors.extend(incomplete)
+        else:
+            ok.append("The OpenSpec change has proposal, tasks and spec delta.")
     if contract:
         old, new = version_at(a.base), version_at(a.head)
         if old == new:
@@ -63,9 +91,9 @@ def main() -> int:
     if a.breaking and Path(a.breaking).exists():
         breaking = Path(a.breaking).read_text(encoding="utf-8").strip()
     if contract:
-        if breaking and "error" in breaking.lower():
-            warnings.append("oasdiff found breaking contract changes — the PR description needs "
-                            "an «API changes» section and the clients need regenerating.")
+        if oasdiff_failed(breaking):
+            errors.append("oasdiff found breaking contract changes. An intentional breaking API change "
+                          "needs an approved decision and the breaking change must be called out for clients.")
         elif breaking or a.breaking:
             ok.append("oasdiff: no breaking changes.")
 
