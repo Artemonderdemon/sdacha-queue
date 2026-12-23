@@ -40,6 +40,13 @@ def test_check_refs__repository_is_clean():
     assert "trace errors 0" in proc.stdout
 
 
+def test_pr_checks__oasdiff_exit_marks_only_nonzero_as_failed():
+    from tools.ai import pr_checks
+
+    assert pr_checks.oasdiff_failed("oasdiff_exit=0") is False
+    assert pr_checks.oasdiff_failed("found breaking changes\noasdiff_exit=1") is True
+
+
 def test_docs_check__repository_is_clean(tmp_path):
     out = tmp_path / "docs_check.md"
     proc = run(str(ROOT / "tools" / "ai" / "docs_check.py"), "--out", str(out))
@@ -172,7 +179,13 @@ def test_mcp__ping_and_resource_list():
     assert server.handle({"jsonrpc": "2.0", "id": 1, "method": "ping"})["result"] == {}
     listed = server.handle({"jsonrpc": "2.0", "id": 2, "method": "resources/list"})
     uris = {r["uri"] for r in listed["result"]["resources"]}
-    assert {"contract://openapi", "reglament://REG-QUEUE-2", "skill://rule-change"} <= uris
+    assert {
+        "contract://openapi",
+        "reglament://REG-QUEUE-2",
+        "skill://rule-change",
+        "product://owner-decisions",
+        "process://workflow",
+    } <= uris
 
 
 def test_mcp__draft_reglament_and_foreign_protocol_version_are_rejected():
