@@ -75,6 +75,28 @@ Deterministic checks only: `design` (token contrast), `backend`, `frontend`, `do
 deterministic part), the `checks` job in `ai-review`. The AI comment does not block: if it is right,
 the reviewer asks for a fix; if it is wrong, the reviewer says so in the thread.
 
+## Stage gates
+
+These gates apply to every feature, not only to the current issue:
+
+1. **Source gate.** An issue is implementation-ready only when the active reglament or an approved
+   owner decision answers the behavior. Archived and draft regulations are context, not decisions.
+   An unresolved question stays in the issue/PR and is escalated to the product owner.
+2. **Specification gate.** The change has `proposal.md`, `tasks.md` and spec deltas for every affected
+   domain. A requirement includes a clause or `D-NN` and Given/When/Then scenarios for success,
+   refusal and boundaries.
+3. **Design gate.** Every observable API field, status and error code has exactly one row in
+   `design/state-map.md`. Loading, empty, error and edge states are covered without new one-off
+   components.
+4. **Contract gate.** A contract change follows the approved spec, bumps `info.version`, has no
+   breaking change unless the breaking change is intentional and approved, and regenerates models
+   and clients.
+5. **Implementation gate.** Tests exist before implementation, old expectations are not weakened,
+   and both business boundaries and race/conflict scenarios are red before the fix and green after.
+   Generated files and lock files are produced by tools, not edited by hand.
+6. **Review gate.** A human verifies that the diff, spec, design, contract, code and tests describe
+   the same behavior. AI findings are evidence for review, not a merge decision.
+
 ## A developer's personal workflow
 
 1. Take an issue labelled `ready-for-review` and read the acceptance criteria.
