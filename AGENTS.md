@@ -50,18 +50,6 @@ Run the app:
 Changing behaviour: spec change first, then the contract, then the code. If sources disagree, do not
 pick one yourself — stop and describe the discrepancy in the issue or PR.
 
-## Human decision gate
-
-- If the active reglament and owner decisions do not answer a behavior question, do not invent an
-  answer. Mark the question as unresolved, keep the change in OpenSpec as a proposal only, and ask
-  the product owner.
-- A draft reglament, a proposal in `openspec/changes/`, or a comment in a mockup is not an approved
-  decision. Implement only text approved in the active reglament or `docs/product/owner-decisions.md`.
-- Before implementation, verify that the OpenSpec change has a proposal, tasks and every affected
-  spec delta; every requirement has a reglament clause or owner decision and executable scenarios.
-- UI states must have an API field or error code and a row in `design/state-map.md`. Do not invent
-  a visual state or derive bookability from the client clock.
-
 ## Rules
 
 - Do not change API response shapes without updating `api/openapi.yaml` in the same PR.

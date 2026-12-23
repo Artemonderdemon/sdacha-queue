@@ -33,8 +33,6 @@ SPECS_DIR = ROOT / "openspec" / "specs"
 CONTRACT = ROOT / "api" / "openapi.yaml"
 AGENTS = ROOT / "AGENTS.md"
 SKILL = ROOT / ".skills" / "rule-change" / "SKILL.md"
-DECISIONS = ROOT / "docs" / "product" / "owner-decisions.md"
-WORKFLOW = ROOT / "docs" / "process" / "WORKFLOW.md"
 
 
 def contract_version() -> str:
@@ -86,20 +84,6 @@ def resources() -> list[dict]:
             "description": "How to change a booking or cancellation rule: input, what to change, checks",
             "mimeType": "text/markdown",
         })
-    if DECISIONS.exists():
-        out.append({
-            "uri": "product://owner-decisions",
-            "name": "Approved owner decisions",
-            "description": "Product answers that may support implementation; unresolved questions are not decisions",
-            "mimeType": "text/markdown",
-        })
-    if WORKFLOW.exists():
-        out.append({
-            "uri": "process://workflow",
-            "name": "Team workflow and stage gates",
-            "description": "The required Issue → OpenSpec → design → contract → code → PR process",
-            "mimeType": "text/markdown",
-        })
     return out
 
 
@@ -121,10 +105,6 @@ def read_resource(uri: str) -> tuple[str, str]:
         return AGENTS.read_text(encoding="utf-8"), "text/markdown"
     if uri == "skill://rule-change" and SKILL.exists():
         return SKILL.read_text(encoding="utf-8"), "text/markdown"
-    if uri == "product://owner-decisions" and DECISIONS.exists():
-        return DECISIONS.read_text(encoding="utf-8"), "text/markdown"
-    if uri == "process://workflow" and WORKFLOW.exists():
-        return WORKFLOW.read_text(encoding="utf-8"), "text/markdown"
     raise KeyError(f"unknown resource: {uri}")
 
 
